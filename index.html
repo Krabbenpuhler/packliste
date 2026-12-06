@@ -144,7 +144,7 @@ input::placeholder,textarea::placeholder{color:var(--mut);opacity:.55;font-style
 .pg .wide{grid-column:1/-1}.dh{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}.dh b{margin-right:auto}.pg .dh .ck input{width:1.1em;height:1.1em;display:inline-block;margin:0}.dh .ck{display:inline-flex;gap:6px;align-items:center;padding:0;font-size:.85rem;color:var(--fg,inherit)}.pg.pk .dh b{color:var(--mut)}
 .lrow{display:flex;gap:4px;align-items:center}
 .lrow input{flex:1;min-width:0}
-#mt{white-space:pre-line}.lks{display:flex;gap:16px;font-size:.85rem}.gx{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.85rem;color:var(--mut)}
+#mt{white-space:pre-line}.wl{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-top:1px solid var(--line);list-style:none}.wl:first-child{border-top:0}.wm{flex:1;min-width:0}.wm small{display:block;color:var(--mut);font-size:.8rem;margin-top:2px}.wm .wr b.ok{color:#13875e}.wm .wr b.neg{color:#c93534}.wa{display:flex;gap:4px;flex:none;flex-wrap:wrap;justify-content:flex-end}#wdg textarea{min-height:4em}@media (prefers-color-scheme:dark){.wm .wr b.ok{color:#3fcf98}.wm .wr b.neg{color:#f07a79}}.lks{display:flex;gap:16px;font-size:.85rem}.gx{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.85rem;color:var(--mut)}
 .gx .ist{color:var(--ink)}
 .gx .warn{color:#C4572F;font-weight:600}
 .prow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 12px;border-top:1px solid var(--line)}
@@ -269,7 +269,7 @@ dialog input,dialog select{width:100%;display:block;margin-top:2px}
 }
 </style></head><body>
 <div id="app">
-<header><div class="top"><h1>Packliste <small id="ver"></small></h1><div class="nv"><nav><button data-p="gear">Ausrüstung</button><button data-p="tour">Touren</button></nav><button id="sync" class="syn off" type="button">☁ Sync einrichten</button><button id="undo" title="Letzte Änderung rückgängig machen" disabled>Zurück</button></div></div>
+<header><div class="top"><h1>Packliste <small id="ver"></small></h1><div class="nv"><nav><button data-p="gear">Ausrüstung</button><button data-p="tour">Touren</button><button data-p="wish">Wünsche</button></nav><button id="sync" class="syn off" type="button">☁ Sync einrichten</button><button id="undo" title="Letzte Änderung rückgängig machen" disabled>Zurück</button></div></div>
 <div class="tr" id="trbar"><select id="tour" aria-label="Tour"></select><button id="tmore" class="mob" aria-expanded="false" aria-label="Tour-Aktionen">⋯</button>
 <span class="tact"><button id="new">Neue Tour</button><button id="dup">Kopieren</button><button id="ren">Umbenennen</button><button id="del">Löschen</button></span></div></header>
 <div class="sub" id="sub"><button data-v="plan">Planung</button><button data-v="pack">Packliste</button><button data-v="food">Essensplanung</button><button data-v="exp">Ausgaben</button><button data-v="rv">Rückblick</button></div>
@@ -305,6 +305,14 @@ dialog input,dialog select{width:100%;display:block;margin-top:2px}
 <div id="fdb"></div></dialog>
 <dialog id="cdlg"><h3 id="ctit"></h3><div id="clst"></div>
 <div id="cbt"><button type="button" data-c="all">Alle auswählen</button><button type="button" data-c="ok">Kopieren (ersetzt Einträge)</button><button type="button" class="ghost" data-c="x">Abbrechen</button></div></dialog>
+<dialog id="wdg"><h3 id="wt"></h3>
+<div class="dg"><label>Kategorie<input id="wc" list="cl" autocomplete="off"></label><label>Unterkategorie<input id="ws" list="sl" autocomplete="off"></label><label>Art<input id="wa" list="al" autocomplete="off" placeholder="z. B. Ladegerät"></label></div>
+<div class="dg"><label>Hersteller<input id="wh" list="hl" autocomplete="off" placeholder="z. B. InLine"></label><label>Modell<input id="wm" autocomplete="off" placeholder="z. B. 30 W GaN"></label><label>Zusatz (optional)<input id="wz" autocomplete="off" placeholder="Größe, Farbe"></label></div>
+<div class="dg"><label>Gewicht in g<input id="wg" type="number" min="0" inputmode="numeric"></label><label>Preis in €<input id="wp" type="number" min="0" step="0.01" inputmode="decimal"></label><label>Wichtigkeit<select id="wpr"><option value="1">Hoch</option><option value="2">Mittel</option><option value="3">Irgendwann</option></select></label></div>
+<label>Link (Shop, Test)<input id="wu" type="url" placeholder="https://…"></label>
+<label>Ersetzt aus der Ausrüstung (optional)<select id="wr"></select></label>
+<label>Notiz<textarea id="wno" placeholder="z. B. nach Rückblick Fisherman Trail, auf Angebot warten"></textarea></label>
+<div id="wbt"></div></dialog>
 <dialog id="xd"><h3 id="xt"></h3>
 <label>Tag<select id="xds"></select></label>
 <label id="xdl">Datum<input id="xdt" type="date"></label>
@@ -325,13 +333,13 @@ dialog input,dialog select{width:100%;display:block;margin-top:2px}
 <div id="acts"></div></dialog>
 <script>
 const D={items:[],sel:[],patch:[],seed:[]};
-const K='packliste.v1';const VER='v0.44';
+const K='packliste.v1';const VER='v0.45';
 let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
 if(!S||!S.items)S={items:D.items,cur:'t1',tours:[{id:'t1',name:'Neue Tour',sel:Object.fromEntries(D.sel.map(i=>[i,1])),ov:{},pl:{},ex:[]}]};
 function migrate(){
  S.tours.forEach(t=>{t.pn=t.pn||{};for(const k of ['an','ab']){const o=t.pn[k]||{};if(!o.days)t.pn[k]={days:[{id:k+'1',d:o.d||'',rows:o.rows||[]}]}}t.pn.links=t.pn.links||[];t.pn.todo=t.pn.todo||[];t.pn.notes=t.pn.notes||'';t.of=t.of||{};t.em=t.em||{};t.qt=t.qt||{};t.mb=t.mb||{};t.ax=t.ax||[];t.cur=t.cur||'€';t.fp=t.fp||{days:[]};t.ov=t.ov||{};t.pl=t.pl||{};t.ex=t.ex||[]});
  for(const p of D.patch){const it=S.items.find(i=>i.id==p.id);if(it&&it.f===undefined){if(it.g==p.og)it.g=p.g;it.f=p.f;it.t=p.t}}
- S.seeded=S.seeded||[];S.cats=S.cats||[];S.foods=S.foods||[];S.meals=S.meals||[];S.prof=S.prof||{h:190,w:81,age:'',sex:'m',pal:1.3};S.prof.sh=S.prof.sh||{b:25,l:15,d:35,s:25};
+ S.seeded=S.seeded||[];S.wish=S.wish||[];S.cats=S.cats||[];S.foods=S.foods||[];S.meals=S.meals||[];S.prof=S.prof||{h:190,w:81,age:'',sex:'m',pal:1.3};S.prof.sh=S.prof.sh||{b:25,l:15,d:35,s:25};
  {const gid=()=>'x'+Math.random().toString(36).slice(2,9);
   S.foods.forEach(f=>{f.id=f.id||gid();f.u=f.u||'g';f.w=f.w||0});
   S.tours.forEach(t=>t.fp.days.forEach(d=>{d.x=d.x||{};d.sp=d.sp||{};for(const s of 'blds'){d.sp[s]=d.sp[s]||d.pk||'start';d.m[s]=d.m[s]||[];d.m[s].forEach(e=>{if(e.n!==undefined&&e.f===undefined){let f=S.foods.find(x=>x.n.toLowerCase()==e.n.trim().toLowerCase());if(!f){f={id:gid(),n:e.n.trim(),u:'g',k:+e.k||0,w:0};S.foods.push(f)}e.f=f.id;e.q=+e.g||0;delete e.n;delete e.g;delete e.k}})}}))}
@@ -406,6 +414,7 @@ function render0(){
  $('#sub').hidden=G;$('#bar').hidden=E;document.querySelectorAll('#sub button').forEach(b=>b.setAttribute('aria-current',b.dataset.v==view?'page':'false'));
  $('#trbar').hidden=G;$('#tot').hidden=G;$('#addc').hidden=!G;{const lc=S.items.filter(i=>!i.nf).length;$('#asst').hidden=!G||!lc;$('#asst').textContent='Bezeichnungen aufteilen ('+lc+')'}$('#lgd').hidden=G;$('#on').parentElement.hidden=G;$('#prt').hidden=G;$('#wex').hidden=G;
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.p==page?'page':'false'));
+ if(page=='wish'){$('#sub').hidden=$('#bar').hidden=$('#trbar').hidden=$('#tot').hidden=true;$('#list').innerHTML=wishHtml();return}
  $('#tour').innerHTML=[...S.tours].sort((a,b)=>tKey(a).localeCompare(tKey(b))).map(x=>`<option value="${x.id}"${x.id==t.id?' selected':''}>${esc(x.name)}</option>`).join('');
  if(E){$('#tot').hidden=true;$('#list').innerHTML=view=='food'?foodHtml(t):view=='plan'?planHtml(t):view=='rv'?rvHtml(t):expHtml(t);return}
  const list=items.filter(i=>(G||!only||t.sel[i.id])&&(G||!onlyMk||MK(t,i))&&(!q||(i.n+i.c+i.s).toLowerCase().includes(q)));
@@ -474,6 +483,10 @@ $('#list').onclick=e=>{
  const el=e.target.closest('[data-a]');if(!el)return;
  const a=el.dataset.a,t=cur(),id=el.closest('li')?.dataset.id;
  if(a=='fold'){const c=el.dataset.c;closed.has(c)?closed.delete(c):closed.add(c)}
+ else if(a=='wn')return wdlg();
+ else if(a=='we')return wdlg(id);
+ else if(a=='wb')return wBuy(id);
+ else if(a=='wd'){const w=S.wish.find(x=>x.id==id);return ask('Wunsch „'+(nmk(w)||'ohne Namen')+'“ löschen?').then(ok=>{if(ok){S.wish=S.wish.filter(x=>x.id!=id);save();render()}})}
  else if(FZ(t)&&['sel','edit','qm','qp','ai'].includes(a)&&page=='tour')return ask('Diese Packliste ist eingefroren. Zum Ändern oben erst „Auftauen“ antippen.');
  else if(a=='mk'){t.mk=t.mk||{};t.mk[id]?delete t.mk[id]:t.mk[id]=1}
  else if(a=='mkf'){onlyMk=!onlyMk}
@@ -812,6 +825,32 @@ $('#gpxmin').onchange=async e=>{const fs=[...e.target.files];e.target.value='';i
   const d=days.find(v=>v.d==r.d);if(!d){no.push(f.name+(r.d?' ('+fd(r.d)+' liegt nicht in der Tour)':' (ohne Datum)'));continue}
   d.km=r.km;d.hm=r.hm;d.ist={f:f.name.replace(/\.gpx$/i,''),km:r.km,hm:r.hm,mov:r.mov,d:r.d,t0:r.t0,t1:r.t1};d.trk=r.trk;if(!d.ds&&r.name)d.ds=r.name;ok.push(dlabF(t,d,K)+': '+String(r.km).replace('.',',')+' km')}
  save();render();ask((ok.length?ok.length+' Datei'+(ok.length>1?'en':'')+' zugeordnet:\n'+ok.join('\n'):'Keine Datei zugeordnet.')+(no.length?'\n\nNicht zugeordnet:\n'+no.join('\n'):''))};
+// ===== Wünsche =====
+let wed=null;const PRN={1:'Hoch',2:'Mittel',3:'Irgendwann'};
+const eurf=v=>(+v||0).toLocaleString('de-DE',{style:'currency',currency:'EUR'});
+function wishHtml(){const W=S.wish,cost=W.reduce((a,w)=>a+(+w.pr||0),0);let sv=0;for(const w of W){const o=w.r&&S.items.find(i=>i.id==w.r);if(o&&w.g!==''&&w.g!=null)sv+=Math.max(0,(o.g||0)-(+w.g||0))}
+ let h=`<div class="xs"><div><b>${W.length}</b><span>Wünsche</span></div><div><b>${eurf(cost)}</b><span>zusammen</span></div>${sv?`<div><b>−${fmt(sv)}</b><span>leichter, wenn alles ersetzt ist</span></div>`:''}</div><p style="margin:0 0 12px"><button data-a="wn">+ Wunsch</button></p>`;
+ if(!W.length)return h+'<p class="hint">Hier sammelst du Ausrüstung, die du dir anschaffen möchtest. Wünsche zählen nicht zum Gewicht und tauchen in keiner Tour auf. Mit „Gekauft“ wandert ein Wunsch in die Ausrüstung.</p>';
+ for(const pr of [1,2,3]){const L=W.filter(w=>(+w.p||2)==pr);if(!L.length)continue;
+  h+=`<section class="cat"><h2>${PRN[pr]}<small>${L.length} · ${eurf(L.reduce((a,w)=>a+(+w.pr||0),0))}</small></h2><ul>`+L.map(w=>{const o=w.r&&S.items.find(i=>i.id==w.r),d=o&&w.g!==''&&w.g!=null?(+w.g||0)-(o.g||0):null;
+   return`<li class="wl" data-id="${w.id}"><div class="wm"><b>${esc(nmk(w)||'Ohne Namen')}</b><small>${[w.c?esc(w.c+(w.s?' › '+w.s:'')):'',w.g!==''&&w.g!=null?fmt(+w.g):'',w.pr?eurf(w.pr):''].filter(Boolean).join(' · ')}${w.u?` · <a href="${esc(w.u)}" target="_blank" rel="noopener">Link ↗</a>`:''}</small>${o?`<small class="wr">ersetzt ${esc(o.n)} (${fmt(o.g||0)})${d!=null?` → <b class="${d<=0?'ok':'neg'}">${d<=0?'−'+fmt(-d):'+'+fmt(d)}</b>`:''}</small>`:''}${w.no?`<small>${esc(w.no)}</small>`:''}</div><div class="wa"><button class="mini" data-a="we" aria-label="Bearbeiten">✎</button><button class="mini" data-a="wb">✓ Gekauft</button><button class="mini" data-a="wd" aria-label="Löschen">✕</button></div></li>`}).join('')+'</ul></section>'}
+ return h}
+function wdls(){const c=$('#wc').value.trim(),s=$('#ws').value.trim(),A=S.items.concat(S.cats);$('#cl').innerHTML=opts(A.map(i=>i.c));$('#sl').innerHTML=opts(A.filter(i=>!c||i.c==c).map(i=>i.s));$('#al').innerHTML=opts(A.filter(i=>(!c||i.c==c)&&(!s||i.s==s)).map(i=>i.a));$('#hl').innerHTML=opts(brands())}
+function wdlg(id){const w=id?S.wish.find(x=>x.id==id):null;wed=w;$('#wt').textContent=w?'Wunsch bearbeiten':'Neuer Wunsch';
+ for(const[k,f]of[['wc','c'],['ws','s'],['wa','a'],['wh','h'],['wm','m'],['wz','z'],['wg','g'],['wp','pr'],['wu','u'],['wno','no']])$('#'+k).value=w&&w[f]!=null?w[f]:'';
+ $('#wpr').value=w?String(w.p||2):'2';
+ $('#wr').innerHTML='<option value="">– nichts –</option>'+[...S.items].sort((a,b)=>(a.c+a.n).localeCompare(b.c+b.n,'de')).map(i=>`<option value="${i.id}">${esc(i.c)}: ${esc(i.n)} (${fmt(i.g||0)})</option>`).join('');$('#wr').value=w&&w.r||'';
+ $('#wbt').innerHTML=[['s','Speichern'],...(w?[['d','Löschen']]:[]),['x','Abbrechen']].map(([a,l])=>`<button type="button"${a=='x'?' class="ghost"':''} data-w="${a}">${l}</button>`).join('');
+ wdls();$('#wdg').showModal();$('#'+(w?'wm':'wa')).focus()}
+$('#wc').oninput=$('#ws').oninput=wdls;
+$('#wbt').onclick=async e=>{const a=e.target.dataset.w;if(!a)return;if(a=='x')return $('#wdg').close();
+ if(a=='d'){if(!(await ask('Diesen Wunsch löschen?')))return;S.wish=S.wish.filter(x=>x!=wed)}
+ else{const v={c:$('#wc').value.trim(),s:$('#ws').value.trim(),a:$('#wa').value.trim(),h:$('#wh').value.trim(),m:$('#wm').value.trim(),z:$('#wz').value.trim(),g:$('#wg').value===''?'':Math.max(0,Math.round(+$('#wg').value)),pr:$('#wp').value===''?'':Math.round(+$('#wp').value*100)/100,u:$('#wu').value.trim(),p:+$('#wpr').value||2,r:$('#wr').value,no:$('#wno').value.trim()};
+  if(!nmk(v))return $('#wa').focus();if(wed)Object.assign(wed,v);else S.wish.push({id:uid(),...v})}
+ $('#wdg').close();save();render()};
+async function wBuy(id){const w=S.wish.find(x=>x.id==id);if(!w)return;const o=w.r&&S.items.find(i=>i.id==w.r);
+ if(!(await ask('„'+nmk(w)+'“ in die Ausrüstung übernehmen? Danach verschwindet der Wunsch aus dieser Liste.'+(w.g===''||w.g==null?' Das Gewicht fehlt noch – trag es nach dem Wiegen in der Ausrüstung ein.':'')+(o?' „'+o.n+'“ bleibt in der Ausrüstung, bis du es selbst löschst.':''))))return;
+ const x={id:uid(),a:w.a,h:w.h,m:w.m,z:w.z,nf:1,c:w.c||'Sonstiges',s:w.s,g:+w.g||0,f:0,t:'v',q:1,pr:+w.pr||0,b:0};x.n=nmk(x);S.items.push(x);S.wish=S.wish.filter(y=>y!=w);save();render()}
 // ===== Einfrieren, Taschen, Markierungen =====
 let onlyMk=false,pend=false;
 const pcl=new Set((()=>{try{return JSON.parse(localStorage.getItem('packliste.pcl')||'[]')}catch(e){return[]}})());
