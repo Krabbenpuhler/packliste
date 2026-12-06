@@ -325,7 +325,7 @@ dialog input,dialog select{width:100%;display:block;margin-top:2px}
 <div id="acts"></div></dialog>
 <script>
 const D={items:[],sel:[],patch:[],seed:[]};
-const K='packliste.v1';const VER='v0.43';
+const K='packliste.v1';const VER='v0.44';
 let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
 if(!S||!S.items)S={items:D.items,cur:'t1',tours:[{id:'t1',name:'Neue Tour',sel:Object.fromEntries(D.sel.map(i=>[i,1])),ov:{},pl:{},ex:[]}]};
 function migrate(){
@@ -406,7 +406,7 @@ function render0(){
  $('#sub').hidden=G;$('#bar').hidden=E;document.querySelectorAll('#sub button').forEach(b=>b.setAttribute('aria-current',b.dataset.v==view?'page':'false'));
  $('#trbar').hidden=G;$('#tot').hidden=G;$('#addc').hidden=!G;{const lc=S.items.filter(i=>!i.nf).length;$('#asst').hidden=!G||!lc;$('#asst').textContent='Bezeichnungen aufteilen ('+lc+')'}$('#lgd').hidden=G;$('#on').parentElement.hidden=G;$('#prt').hidden=G;$('#wex').hidden=G;
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.p==page?'page':'false'));
- $('#tour').innerHTML=S.tours.map(x=>`<option value="${x.id}"${x.id==t.id?' selected':''}>${esc(x.name)}</option>`).join('');
+ $('#tour').innerHTML=[...S.tours].sort((a,b)=>tKey(a).localeCompare(tKey(b))).map(x=>`<option value="${x.id}"${x.id==t.id?' selected':''}>${esc(x.name)}</option>`).join('');
  if(E){$('#tot').hidden=true;$('#list').innerHTML=view=='food'?foodHtml(t):view=='plan'?planHtml(t):view=='rv'?rvHtml(t):expHtml(t);return}
  const list=items.filter(i=>(G||!only||t.sel[i.id])&&(G||!onlyMk||MK(t,i))&&(!q||(i.n+i.c+i.s).toLowerCase().includes(q)));
  const cmp={cat:null,name:(a,b)=>a.n.localeCompare(b.n,'de'),gd:(a,b)=>X(t,b)-X(t,a),ga:(a,b)=>X(t,a)-X(t,b)}[sort];
@@ -835,6 +835,7 @@ const RVU={b:['✓','Benutzt','benutzt'],n:['✗','Nicht benutzt','nicht benutzt
 let rvOnly=false;
 const rvOf=t=>{t.rv=t.rv||{};t.rv.it=t.rv.it||{};return t.rv};
 const tStart=t=>(t.fp&&(t.fp.from||(t.fp.days[0]||{}).d))||'';
+const tKey=t=>{const an=(((t.pn||{}).an||{}).days||[]).map(d=>d.d).filter(Boolean).sort()[0];const s=[tStart(t),an].filter(Boolean).sort()[0];if(s)return s;const y=(t.name||'').match(/\b(20\d\d)\b/);return y?y[1]+'-00':'9999'};
 function rvHint(t,i){let best=null;for(const o of S.tours){if(o===t||!o.rv||!o.rv.it)continue;const x=o.rv.it[i.id];if(!x||!(x.u=='n'||x.u=='d'||x.no))continue;if(!best||tStart(o)>tStart(best.o))best={o,x}}
  if(!best)return'';const x=best.x;return`<small class="rvh${x.u=='d'?' d':x.u=='n'?'':' o'}">${x.u=='n'?'✗ nicht benutzt':x.u=='d'?'⛑ nicht benutzt, Notfall':'Notiz'} bei „${esc(best.o.name)}“${x.no?': '+esc(x.no):''}</small>`}
 function rvHtml(t){const rv=rvOf(t),L=all(t).filter(i=>t.sel[i.id]),ag={b:[0,0],n:[0,0],d:[0,0],o:[0,0]};
