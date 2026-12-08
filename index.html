@@ -144,7 +144,7 @@ input::placeholder,textarea::placeholder{color:var(--mut);opacity:.55;font-style
 .pg .wide{grid-column:1/-1}.dh{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}.dh b{margin-right:auto}.pg .dh .ck input{width:1.1em;height:1.1em;display:inline-block;margin:0}.dh .ck{display:inline-flex;gap:6px;align-items:center;padding:0;font-size:.85rem;color:var(--fg,inherit)}.pg.pk .dh b{color:var(--mut)}
 .lrow{display:flex;gap:4px;align-items:center}
 .lrow input{flex:1;min-width:0}
-#mt{white-space:pre-line}.wl{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-top:1px solid var(--line);list-style:none}.wl:first-child{border-top:0}.wm{flex:1;min-width:0}.wm small{display:block;color:var(--mut);font-size:.8rem;margin-top:2px}.wm .wr b.ok{color:#13875e}.wm .wr b.neg{color:#c93534}.wa{display:flex;gap:4px;flex:none;flex-wrap:wrap;justify-content:flex-end}#wdg textarea{min-height:4em}@media (prefers-color-scheme:dark){.wm .wr b.ok{color:#3fcf98}.wm .wr b.neg{color:#f07a79}}.lks{display:flex;gap:16px;font-size:.85rem}.gx{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.85rem;color:var(--mut)}
+#mt{white-space:pre-line}select.los{font-size:.82rem;padding:.2em .3em;max-width:11em}.wl{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-top:1px solid var(--line);list-style:none}.wl:first-child{border-top:0}.wm{flex:1;min-width:0}.wm small{display:block;color:var(--mut);font-size:.8rem;margin-top:2px}.wm .wr b.ok{color:#13875e}.wm .wr b.neg{color:#c93534}.wa{display:flex;gap:4px;flex:none;flex-wrap:wrap;justify-content:flex-end}#wdg textarea{min-height:4em}@media (prefers-color-scheme:dark){.wm .wr b.ok{color:#3fcf98}.wm .wr b.neg{color:#f07a79}}.lks{display:flex;gap:16px;font-size:.85rem}.gx{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.85rem;color:var(--mut)}
 .gx .ist{color:var(--ink)}
 .gx .warn{color:#C4572F;font-weight:600}
 .prow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 12px;border-top:1px solid var(--line)}
@@ -274,7 +274,7 @@ dialog input,dialog select{width:100%;display:block;margin-top:2px}
 <span class="tact"><button id="new">Neue Tour</button><button id="dup">Kopieren</button><button id="ren">Umbenennen</button><button id="del">Löschen</button></span></div></header>
 <div class="sub" id="sub"><button data-v="plan">Planung</button><button data-v="pack">Packliste</button><button data-v="food">Essensplanung</button><button data-v="exp">Ausgaben</button><button data-v="rv">Rückblick</button></div>
 <div class="bar" id="bar"><input id="q" type="search" placeholder="Suchen" aria-label="Suchen">
-<button id="bmt" class="mob" aria-expanded="false" aria-label="Weitere Funktionen">⋯</button><span class="bmore"><select id="so" aria-label="Sortierung"><option value="cat">Nach Kategorie</option><option value="name">Nach Name</option><option value="gd">Schwerste zuerst</option><option value="ga">Leichteste zuerst</option></select>
+<button id="bmt" class="mob" aria-expanded="false" aria-label="Weitere Funktionen">⋯</button><span class="bmore"><select id="so" aria-label="Sortierung"><option value="cat">Nach Kategorie</option><option value="name">Nach Name</option><option value="gd">Schwerste zuerst</option><option value="ga">Leichteste zuerst</option><option value="loc">Nach Lagerort</option></select>
 <label><input type="checkbox" id="on">Nur ausgewählte</label>
 <span id="lgd" class="lg"><i class="lb"></i>am Körper<i class="lp"></i>Rucksack</span><button id="add">Gegenstand hinzufügen</button><button id="addc">Kategorie hinzufügen</button><button id="asst">Bezeichnungen aufteilen</button><button id="prt">Checkliste drucken</button><button id="wex">Gewichte exportieren</button></span></div>
 <main id="list"></main>
@@ -329,11 +329,12 @@ dialog input,dialog select{width:100%;display:block;margin-top:2px}
 <label>Inhalt<select id="ft"><option value="v">Verbrauchsmaterial</option><option value="w">Wasser</option></select></label>
 <label>Anzahl vorhanden<input id="fq" type="number" min="1" inputmode="numeric"></label>
 <label>Kaufpreis je Stück in € (optional)<input id="fpz" type="number" min="0" step="0.01" inputmode="decimal"></label>
+<label>Lagerort zu Hause (optional)<input id="flo" list="lol" autocomplete="off" placeholder="z. B. Bad, Kleiderschrank"></label><datalist id="lol"></datalist>
 <datalist id="cl"></datalist><datalist id="sl"></datalist><datalist id="al"></datalist><datalist id="hl"></datalist>
 <div id="acts"></div></dialog>
 <script>
 const D={items:[],sel:[],patch:[],seed:[]};
-const K='packliste.v1';const VER='v0.45';
+const K='packliste.v1';const VER='v0.46';
 let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
 if(!S||!S.items)S={items:D.items,cur:'t1',tours:[{id:'t1',name:'Neue Tour',sel:Object.fromEntries(D.sel.map(i=>[i,1])),ov:{},pl:{},ex:[]}]};
 function migrate(){
@@ -419,9 +420,12 @@ function render0(){
  if(E){$('#tot').hidden=true;$('#list').innerHTML=view=='food'?foodHtml(t):view=='plan'?planHtml(t):view=='rv'?rvHtml(t):expHtml(t);return}
  const list=items.filter(i=>(G||!only||t.sel[i.id])&&(G||!onlyMk||MK(t,i))&&(!q||(i.n+i.c+i.s).toLowerCase().includes(q)));
  const cmp={cat:null,name:(a,b)=>a.n.localeCompare(b.n,'de'),gd:(a,b)=>X(t,b)-X(t,a),ga:(a,b)=>X(t,a)-X(t,b)}[sort];
- const fz=!G&&FZ(t),bags=G?[]:(t.bags||[]);const row=i=>{const on=G||t.sel[i.id],pl=G?'':P(t,i);return `<li class="row${on?' on':''}${on&&!G?(pl=='b'?' pb':pl=='g'?' pt':' pp'):''}${on&&!G&&MB(t,i)?' mby':''}${on&&!G&&MK(t,i)?' mkd':''}" data-id="${i.id}"><label${G?' data-a="edit"':''}>${G?'':`<input type="checkbox" data-a="sel"${on?' checked':''}${fz?' disabled':''}>`}<span>${esc(cmp?i.n:dn(i))}${G&&i.pr?`<small>Kaufpreis ${nf(i.pr)} €${(i.q||1)>1?' je Stück':''}</small>`:''}${G&&(i.q||1)>1?`<em class="tag">× ${i.q}</em>`:''}${i.x?'<em class="tag">nur Tour</em>':''}${i.k?`<small>${esc(i.k)}</small>`:''}${!G?rvHint(t,i):''}${F(t,i)?(on&&!G?`<small><button class="fl${i.id in t.of?' mod':''}" data-a="fl">${t.em[i.id]?'leer':'voll'}: + ${F(t,i)} g ${i.t=='w'?'Wasser':'Verbrauch'}</button></small>`:`<small>+ ${F(t,i)} g bei voll</small>`):''}</span></label><span class="rc">${on&&!G&&(i.q||1)>1?`<span class="qt"><button data-a="qm" aria-label="weniger">−</button><b>${N(t,i)}</b><button data-a="qp" aria-label="mehr">+</button></span>`:''}${on&&!G?`<button class="pl mbb${MB(t,i)?' on':''}" data-a="mb" title="Als „vielleicht“ markieren (je nach Wetter); wird nicht ins Gewicht eingerechnet" aria-pressed="${MB(t,i)}">${MB(t,i)?'vielleicht':'?'}</button>`:''}${on&&!G?`<button class="pl mk${MK(t,i)?' on':''}" data-a="mk" title="Markieren, z. B. zum Nachwiegen" aria-label="Markieren" aria-pressed="${MK(t,i)}">${MK(t,i)?'★':'☆'}</button>`:''}${on&&!G?(bags.length?`<select class="pl ${pl}" data-pls="${i.id}" aria-label="Wo getragen"><option value="b"${pl=='b'?' selected':''}>am Körper</option><option value="p"${pl=='p'?' selected':''}>Rucksack</option>${bags.map(b=>`<option value="${b.id}"${t.pl[i.id]==b.id?' selected':''}>${esc(b.n)}</option>`).join('')}</select>`:`<button class="pl ${pl}" data-a="pl" title="Wechseln zwischen am Körper und im Rucksack">${pl=='b'?'am Körper':'Rucksack'}</button>`):''}</span><button class="w${i.id in t.ov?' mod':''}" data-a="edit" title="Bearbeiten">${W(t,i)*N(t,i)} g${N(t,i)>1&&on&&!G?`<small>je ${W(t,i)} g</small>`:''}</button></li>`};
+ const fz=!G&&FZ(t),bags=G?[]:(t.bags||[]);const row=i=>{const on=G||t.sel[i.id],pl=G?'':P(t,i);return `<li class="row${on?' on':''}${on&&!G?(pl=='b'?' pb':pl=='g'?' pt':' pp'):''}${on&&!G&&MB(t,i)?' mby':''}${on&&!G&&MK(t,i)?' mkd':''}" data-id="${i.id}"><label${G?' data-a="edit"':''}>${G?'':`<input type="checkbox" data-a="sel"${on?' checked':''}${fz?' disabled':''}>`}<span>${esc(cmp?i.n:dn(i))}${G&&i.pr?`<small>Kaufpreis ${nf(i.pr)} €${(i.q||1)>1?' je Stück':''}</small>`:''}${G&&(i.q||1)>1?`<em class="tag">× ${i.q}</em>`:''}${i.x?'<em class="tag">nur Tour</em>':''}${i.k?`<small>${esc(i.k)}</small>`:''}${!G?rvHint(t,i):''}${F(t,i)?(on&&!G?`<small><button class="fl${i.id in t.of?' mod':''}" data-a="fl">${t.em[i.id]?'leer':'voll'}: + ${F(t,i)} g ${i.t=='w'?'Wasser':'Verbrauch'}</button></small>`:`<small>+ ${F(t,i)} g bei voll</small>`):''}</span></label><span class="rc">${G&&sort=='loc'?locSel(i):''}${on&&!G&&(i.q||1)>1?`<span class="qt"><button data-a="qm" aria-label="weniger">−</button><b>${N(t,i)}</b><button data-a="qp" aria-label="mehr">+</button></span>`:''}${on&&!G?`<button class="pl mbb${MB(t,i)?' on':''}" data-a="mb" title="Als „vielleicht“ markieren (je nach Wetter); wird nicht ins Gewicht eingerechnet" aria-pressed="${MB(t,i)}">${MB(t,i)?'vielleicht':'?'}</button>`:''}${on&&!G?`<button class="pl mk${MK(t,i)?' on':''}" data-a="mk" title="Markieren, z. B. zum Nachwiegen" aria-label="Markieren" aria-pressed="${MK(t,i)}">${MK(t,i)?'★':'☆'}</button>`:''}${on&&!G?(bags.length?`<select class="pl ${pl}" data-pls="${i.id}" aria-label="Wo getragen"><option value="b"${pl=='b'?' selected':''}>am Körper</option><option value="p"${pl=='p'?' selected':''}>Rucksack</option>${bags.map(b=>`<option value="${b.id}"${t.pl[i.id]==b.id?' selected':''}>${esc(b.n)}</option>`).join('')}</select>`:`<button class="pl ${pl}" data-a="pl" title="Wechseln zwischen am Körper und im Rucksack">${pl=='b'?'am Körper':'Rucksack'}</button>`):''}</span><button class="w${i.id in t.ov?' mod':''}" data-a="edit" title="Bearbeiten">${W(t,i)*N(t,i)} g${N(t,i)>1&&on&&!G?`<small>je ${W(t,i)} g</small>`:''}</button></li>`};
  let h=G?'':fzHtml(t)+vbarHtml(t)+bagHtml(t)+mkHtml(t);
- for(const c of [...new Set(items.map(i=>i.c).concat(G?S.cats.map(x=>x.c):[]))]){
+ if(sort=='loc'){for(const[lo,li]of byLoc(list)){const k='L:'+lo,sl=li.filter(i=>G||t.sel[i.id]),open=q||!closed.has(k);
+  h+=`<section class="cat"><h2 data-a="fold" data-c="${esc(k)}"><span class="car">${open?'▾':'▸'}</span>${lo?esc(lo):'Ohne Lagerort'}<small>${G?li.length+' Teile':sl.length+' von '+li.length+' gewählt'}</small></h2>`;
+  if(open){let c=null;for(const i of li){if(i.c!==c){if(c!==null)h+='</ul>';c=i.c;h+=`<h3>${esc(c)}</h3><ul>`}h+=row(i)}if(li.length)h+='</ul>'}h+='</section>'}}
+ else for(const c of [...new Set(items.map(i=>i.c).concat(G?S.cats.map(x=>x.c):[]))]){
   let ci=list.filter(i=>i.c==c);if(!ci.length&&!(G&&!q))continue;
   ci=cmp?ci.slice().sort(cmp):grp(ci);
   const sl=ci.filter(i=>G||t.sel[i.id]),open=q||!closed.has(c);
@@ -435,7 +439,9 @@ function render0(){
  for(const i of items)if(t.sel[i.id]){const k=N(t,i);if(MB(t,i)){mbw+=X(t,i)*k;mbn+=k;continue}n+=k;const f=(t.em[i.id]?0:F(t,i))*k,w=W(t,i)*k;if(P(t,i)=='b')bd+=w+f;else if(P(t,i)=='g'){const b=BG(t,i);bgs.set(b.n,(bgs.get(b.n)||0)+w+f)}else{bs+=w;if(i.t=='w')wa+=f;else vb+=f}}
  $('#tot').innerHTML=G?'':`<div class="fr"><div><b>${fmt(bs)}</b><span>Basis</span></div><div><b>${fmt(vb)}</b><span>+ Verbrauch</span></div><div><b>${fmt(wa)}</b><span>+ Wasser</span></div><button class="fd" data-a="food" title="Essen eintragen"><b>${fmt(fd)}</b><span>+ Essen</span></button><div class="sm"><b>${fmt(bs+vb+wa+fd)}</b><span>= Rucksack</span></div></div><div class="fn">Am Körper ${fmt(bd)}${[...bgs].map(([k,v])=>`, ${esc(k)} ${fmt(v)}`).join('')}, ${n} Teile gewählt${mbn?`, vielleicht +${fmt(mbw)} (${mbn} Teil${mbn>1?'e':''})`:''}, tippe für Details</div>`;
  if(!G){let r=`<h1>${esc(t.name+vName(t))}</h1><p>${FZ(t)?'Eingefrorener Stand vom '+fdt(t.fz.at)+'. ':''}Rucksack ${fmt(bs+vb+wa+fd)} (Basis ${fmt(bs)}), am Körper ${fmt(bd)}${[...bgs].map(([k,v])=>`, ${esc(k)} ${fmt(v)}`).join('')}${mbn?`, vielleicht +${fmt(mbw)}`:''}. Übersicht am Ende.</p>`;
- for(const c of [...new Set(items.map(i=>i.c))]){
+ const pli=i=>`<li><span class="bx"></span><span>${N(t,i)>1?N(t,i)+'× ':''}${esc(i.n)}${P(t,i)=='b'?' <i>(am Körper)</i>':P(t,i)=='g'?` <i>(${esc(PLN(t,i))})</i>`:''}${MB(t,i)?' <i>(vielleicht)</i>':''}${MK(t,i)?' ★':''}</span><span class="g">${N(t,i)>1?`<small class="je">je ${W(t,i)} g${F(t,i)&&!t.em[i.id]?' + '+F(t,i):''} · </small>`:''}${W(t,i)*N(t,i)} g${F(t,i)&&!t.em[i.id]?' + '+F(t,i)*N(t,i):''}</span></li>`;
+ if(sort=='loc'){for(const[lo,li]of byLoc(items.filter(i=>t.sel[i.id]))){r+=`<section><h2>${lo?esc(lo):'Ohne Lagerort'}</h2>`;let c=null;for(const i of li){if(i.c!==c){if(c!==null)r+='</ul>';c=i.c;r+=`<h3>${esc(c)}</h3><ul>`}r+=pli(i)}r+='</ul></section>'}}
+ else for(const c of [...new Set(items.map(i=>i.c))]){
   const ci=grp(items.filter(i=>i.c==c&&t.sel[i.id]));if(!ci.length)continue;
   r+=`<section><h2>${esc(c)}</h2><ul>`;let s=null;
   let ar=null;for(const i of ci){if(i.s!==s||(i.a||'')!==ar){if(i.s!==s){s=i.s;if(s)r+=`</ul><h3>${esc(s)}</h3><ul>`}ar=i.a||'';if(ar)r+=`</ul><h4>${esc(ar)}</h4><ul>`}
@@ -452,7 +458,7 @@ function render0(){
 function dlg(id,pre){
  const t=cur(),it=id?all(t).find(i=>i.id==id):null;ed=it;
  $('#dt').textContent=it?'Gegenstand bearbeiten':'Neuer Gegenstand';
- {const sp=it?(it.nf?it:sugg(it)):{a:'',h:'',m:'',z:''};$('#fa').value=sp.a||'';$('#fh').value=sp.h||'';$('#fn').value=sp.m||'';$('#fz').value=sp.z||'';$('#fold').textContent=it&&!it.nf?'Bisher: „'+it.n+'“. Die Felder sind ein Vorschlag, beim Speichern wird umgestellt.':''}$('#fc').value=it?it.c:'';$('#fs').value=it?it.s:'';$('#fg').value=it?W(t,it):'';$('#ff').value=it?(F(t,it)||''):'';$('#ft').value=(it&&it.t)||'v';$('#fq').value=it?(it.q||1):1;$('#fpz').value=it&&it.pr?it.pr:'';
+ {const sp=it?(it.nf?it:sugg(it)):{a:'',h:'',m:'',z:''};$('#fa').value=sp.a||'';$('#fh').value=sp.h||'';$('#fn').value=sp.m||'';$('#fz').value=sp.z||'';$('#fold').textContent=it&&!it.nf?'Bisher: „'+it.n+'“. Die Felder sind ein Vorschlag, beim Speichern wird umgestellt.':''}$('#fc').value=it?it.c:'';$('#fs').value=it?it.s:'';$('#fg').value=it?W(t,it):'';$('#ff').value=it?(F(t,it)||''):'';$('#ft').value=(it&&it.t)||'v';$('#fq').value=it?(it.q||1):1;$('#fpz').value=it&&it.pr?it.pr:'';$('#flo').value=it&&it.lo||'';$('#lol').innerHTML=locs().map(l=>`<option value="${esc(l)}">`).join('');
  
  
  const b=page=='gear'?(it?[['saveG','Speichern'],['delG','Löschen']]:[['addG','Speichern']])
@@ -465,7 +471,7 @@ function dlg(id,pre){
 $('#acts').onclick=async e=>{
  const a=e.target.dataset.d;if(!a)return;
  if(a=='x')return $('#dlg').close();
- const t=cur(),id=ed&&ed.id,v={a:$('#fa').value.trim(),h:$('#fh').value.trim(),m:$('#fn').value.trim(),z:$('#fz').value.trim(),nf:1,c:$('#fc').value.trim()||'Sonstiges',s:$('#fs').value.trim(),g:Math.max(0,Math.round(+$('#fg').value||0)),f:Math.max(0,Math.round(+$('#ff').value||0)),t:$('#ft').value,q:Math.max(1,Math.round(+$('#fq').value||1)),pr:Math.max(0,Math.round((+$('#fpz').value||0)*100)/100)};
+ const t=cur(),id=ed&&ed.id,v={a:$('#fa').value.trim(),h:$('#fh').value.trim(),m:$('#fn').value.trim(),z:$('#fz').value.trim(),nf:1,c:$('#fc').value.trim()||'Sonstiges',s:$('#fs').value.trim(),g:Math.max(0,Math.round(+$('#fg').value||0)),f:Math.max(0,Math.round(+$('#ff').value||0)),t:$('#ft').value,q:Math.max(1,Math.round(+$('#fq').value||1)),pr:Math.max(0,Math.round((+$('#fpz').value||0)*100)/100),lo:$('#flo').value.trim()};
  v.n=nmk(v);if(!['delG','delX','rst'].includes(a)&&!v.n)return $('#fn').focus();
  if(a=='addT'){const x={id:uid(),...v};t.ex.push(x);t.sel[x.id]=1}
  else if(a=='addG'){const x={id:uid(),...v,b:0};S.items.push(x);t.sel[x.id]=1}
@@ -729,6 +735,7 @@ $('#list').onchange=e=>{const el=e.target,t=T(),v=el.type=='checkbox'?(el.checke
  if(el.dataset.p){const[a,b]=el.dataset.p.split('.');b?S.prof[a][b]=v:S.prof[a]=v}
  else if(el.dataset.r)t.fp[el.dataset.r]=v;
  else if(el.dataset.pn){const sec=el.dataset.pn,k=el.dataset.k;if(sec=='notes')t.pn.notes=v;else if(el.dataset.rid){const r=plist(t,sec).find(x=>x.id==el.dataset.rid);if(r)r[k]=v}else if(isDay(sec)){const dy=pday(t,sec);if(dy)dy[k]=v}else t.pn[sec][k]=v}
+ else if(el.dataset.lo){const it=S.items.find(x=>x.id==el.dataset.lo);if(v=='__new'){ask('Name des neuen Lagerorts?','').then(n=>{if(n&&it){it.lo=n.trim();save()}render()});return}if(it)it.lo=v}
  else if(el.dataset.pls)t.pl[el.dataset.pls]=v;
  else if(el.dataset.rv)rvOf(t)[el.dataset.rv]=v;
  else if(el.dataset.rvn){const o=rvOf(t).it,k=el.dataset.rvn,x=o[k]=o[k]||{};if(v)x.no=v;else delete x.no;if(!x.u&&!x.no)delete o[k]}
@@ -825,6 +832,13 @@ $('#gpxmin').onchange=async e=>{const fs=[...e.target.files];e.target.value='';i
   const d=days.find(v=>v.d==r.d);if(!d){no.push(f.name+(r.d?' ('+fd(r.d)+' liegt nicht in der Tour)':' (ohne Datum)'));continue}
   d.km=r.km;d.hm=r.hm;d.ist={f:f.name.replace(/\.gpx$/i,''),km:r.km,hm:r.hm,mov:r.mov,d:r.d,t0:r.t0,t1:r.t1};d.trk=r.trk;if(!d.ds&&r.name)d.ds=r.name;ok.push(dlabF(t,d,K)+': '+String(r.km).replace('.',',')+' km')}
  save();render();ask((ok.length?ok.length+' Datei'+(ok.length>1?'en':'')+' zugeordnet:\n'+ok.join('\n'):'Keine Datei zugeordnet.')+(no.length?'\n\nNicht zugeordnet:\n'+no.join('\n'):''))};
+// ===== Lagerort =====
+const LOCS=['Bad','Tagesrucksack','Bett (KLT)','Bett (IKEA)','Kleiderschrank','Dachboden','Wohnzimmer'];
+const locs=()=>{const u=[...new Set(S.items.map(i=>i.lo).filter(Boolean))].filter(l=>!LOCS.includes(l)).sort((a,b)=>a.localeCompare(b,'de'));return LOCS.concat(u)};
+function byLoc(L){const ord=locs(),m=new Map();for(const i of L){const k=i.lo||'';if(!m.has(k))m.set(k,[]);m.get(k).push(i)}
+ const ks=[...m.keys()].sort((a,b)=>(a?0:1)-(b?0:1)||ord.indexOf(a)-ord.indexOf(b));const cs=[...new Set(S.items.map(i=>i.c))];
+ return ks.map(k=>[k,m.get(k).slice().sort((a,b)=>cs.indexOf(a.c)-cs.indexOf(b.c)||(a.s||'').localeCompare(b.s||'','de')||(a.a||'').localeCompare(b.a||'','de')||a.n.localeCompare(b.n,'de'))])}
+const locSel=i=>`<select class="los" data-lo="${i.id}" aria-label="Lagerort von ${esc(i.n)}"><option value="">– Lagerort –</option>${locs().map(l=>`<option${i.lo==l?' selected':''}>${esc(l)}</option>`).join('')}<option value="__new">Neuer Ort …</option></select>`;
 // ===== Wünsche =====
 let wed=null;const PRN={1:'Hoch',2:'Mittel',3:'Irgendwann'};
 const eurf=v=>(+v||0).toLocaleString('de-DE',{style:'currency',currency:'EUR'});
