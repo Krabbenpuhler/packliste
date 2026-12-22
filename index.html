@@ -144,7 +144,7 @@ input::placeholder,textarea::placeholder{color:var(--mut);opacity:.55;font-style
 .pg .wide{grid-column:1/-1}.dh{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}.dh b{margin-right:auto}.pg .dh .ck input{width:1.1em;height:1.1em;display:inline-block;margin:0}.dh .ck{display:inline-flex;gap:6px;align-items:center;padding:0;font-size:.85rem;color:var(--fg,inherit)}.pg.pk .dh b{color:var(--mut)}
 .lrow{display:flex;gap:4px;align-items:center}
 .lrow input{flex:1;min-width:0}
-#mt{white-space:pre-line}.tag.lo{align-self:center;white-space:nowrap;margin:0 4px 0 6px;background:transparent;color:var(--mut);border:1px solid var(--line);font-style:normal}.tag.lo:before{content:'⌂ '}select.los{font-size:.82rem;padding:.2em .3em;max-width:11em}.wl{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-top:1px solid var(--line);list-style:none}.wl:first-child{border-top:0}.wm{flex:1;min-width:0}.wm small{display:block;color:var(--mut);font-size:.8rem;margin-top:2px}.wm .wr b.ok{color:#13875e}.wm .wr b.neg{color:#c93534}.wa{display:flex;gap:4px;flex:none;flex-wrap:wrap;justify-content:flex-end}#wdg textarea{min-height:4em}@media (prefers-color-scheme:dark){.wm .wr b.ok{color:#3fcf98}.wm .wr b.neg{color:#f07a79}}.lks{display:flex;gap:16px;font-size:.85rem}.gx{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.85rem;color:var(--mut)}
+#mt{white-space:pre-line}body.drop:after{content:'Datei loslassen zum Laden';position:fixed;inset:12px;z-index:999;display:flex;align-items:center;justify-content:center;border:3px dashed var(--ac);border-radius:16px;background:#0f191799;color:#fff;font-size:1.4rem;pointer-events:none}.tag.lo{align-self:center;white-space:nowrap;margin:0 4px 0 6px;background:transparent;color:var(--mut);border:1px solid var(--line);font-style:normal}.tag.lo:before{content:'⌂ '}select.los{font-size:.82rem;padding:.2em .3em;max-width:11em}.wl{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-top:1px solid var(--line);list-style:none}.wl:first-child{border-top:0}.wm{flex:1;min-width:0}.wm small{display:block;color:var(--mut);font-size:.8rem;margin-top:2px}.wm .wr b.ok{color:#13875e}.wm .wr b.neg{color:#c93534}.wa{display:flex;gap:4px;flex:none;flex-wrap:wrap;justify-content:flex-end}#wdg textarea{min-height:4em}@media (prefers-color-scheme:dark){.wm .wr b.ok{color:#3fcf98}.wm .wr b.neg{color:#f07a79}}.lks{display:flex;gap:16px;font-size:.85rem}.gx{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.85rem;color:var(--mut)}
 .gx .ist{color:var(--ink)}
 .gx .warn{color:#C4572F;font-weight:600}
 .prow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 12px;border-top:1px solid var(--line)}
@@ -276,7 +276,7 @@ dialog input,dialog select{width:100%;display:block;margin-top:2px}
 <div class="bar" id="bar"><input id="q" type="search" placeholder="Suchen" aria-label="Suchen">
 <button id="bmt" class="mob" aria-expanded="false" aria-label="Weitere Funktionen">⋯</button><span class="bmore"><select id="so" aria-label="Sortierung"><option value="cat">Nach Kategorie</option><option value="name">Nach Name</option><option value="gd">Schwerste zuerst</option><option value="ga">Leichteste zuerst</option><option value="loc">Nach Lagerort</option></select>
 <label><input type="checkbox" id="on">Nur ausgewählte</label>
-<span id="lgd" class="lg"><i class="lb"></i>am Körper<i class="lp"></i>Rucksack</span><button id="add">Gegenstand hinzufügen</button><button id="addc">Kategorie hinzufügen</button><button id="asst">Bezeichnungen aufteilen</button><button id="prt">Checkliste drucken</button><button id="wex">Gewichte exportieren</button></span></div>
+<span id="lgd" class="lg"><i class="lb"></i>am Körper<i class="lp"></i>Rucksack</span><button id="add">Gegenstand hinzufügen</button><button id="imt" title="Importdatei (.json) laden, z. B. neue Gegenstände von Claude – oder Datei einfach ins Fenster ziehen">Datei laden</button><button id="addc">Kategorie hinzufügen</button><button id="asst">Bezeichnungen aufteilen</button><button id="prt">Checkliste drucken</button><button id="wex">Gewichte exportieren</button></span></div>
 <main id="list"></main>
 <details class="data"><summary>Datensicherung</summary>
 <button id="sopen">Synchronisation</button><button id="exp">Sicherung speichern</button><input id="imp" type="file" accept=".json" aria-label="Sicherung oder Aufteilung laden"></details>
@@ -334,7 +334,7 @@ dialog input,dialog select{width:100%;display:block;margin-top:2px}
 <div id="acts"></div></dialog>
 <script>
 const D={items:[],sel:[],patch:[],seed:[]};
-const K='packliste.v1';const VER='v0.50';
+const K='packliste.v1';const VER='v0.51';
 let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
 if(!S||!S.items)S={items:D.items,cur:'t1',tours:[{id:'t1',name:'Neue Tour',sel:Object.fromEntries(D.sel.map(i=>[i,1])),ov:{},pl:{},ex:[]}]};
 function migrate(){
@@ -567,6 +567,10 @@ $('#del').onclick=async()=>{if(S.tours.length<2)return ask('Mindestens eine Tour
 $('#exp').onclick=async()=>{const s=JSON.stringify(S);let d=null;try{d=await window.claude?.use('downloads')}catch(_){}
  if(d){try{await d.save({filename:'packliste-sicherung_'+VER+'.json',data:s})}catch(_){}return}
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'application/json'}));a.download='packliste-sicherung_'+VER+'.json';a.click()};
+$('#imt').onclick=()=>$('#imp').click();
+addEventListener('dragover',e=>{if([...(e.dataTransfer?.types||[])].includes('Files')){e.preventDefault();document.body.classList.add('drop')}});
+addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('drop')});
+addEventListener('drop',e=>{document.body.classList.remove('drop');const f=[...(e.dataTransfer?.files||[])].find(f=>/\.json$/i.test(f.name));if(!f)return;e.preventDefault();const dt=new DataTransfer();dt.items.add(f);$('#imp').files=dt.files;$('#imp').dispatchEvent(new Event('change'))});
 $('#imp').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(async x=>{try{const d=JSON.parse(x);if(d&&d.packliste_neu){let n=0,sk=0;for(const x of d.add||[]){if(S.items.some(i=>i.id==x.id)){sk++;continue}const it={c:'Sonstiges',s:'',a:'',h:'',m:'',z:'',g:0,b:0,f:0,t:'v',q:1,...x,nf:1};it.n=nmk(it);S.items.push(it);n++}
  const msg=(d.add||[]).length?[n+' Gegenstand/Gegenstände zur Ausrüstung hinzugefügt'+(sk?', '+sk+' waren schon vorhanden':'')+'.']:[];
  {let nu=0;for(const[id,f]of Object.entries(d.upd||{})){const it=S.items.find(x=>x.id==id);if(!it)continue;Object.assign(it,f);if(it.nf)it.n=nmk(it);nu++}if(nu)msg.push(nu+' Gegenst'+(nu==1?'and':'ände')+' aktualisiert.')}
